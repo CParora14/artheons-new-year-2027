@@ -12,7 +12,7 @@
   function inout(k) { return k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; }
   function hash(n) { var s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); }
 
-  var INK = '#1d2745', NAVY = '#0a2145';
+  var INK = '#1d2745', NAVY = '#0a2145', SITE = 'www.artheons.com';
   var F = {
     script: 'NYScript, "Pinyon Script", cursive',
     display: 'NYBodoni, "Bodoni Moda", Georgia, serif',
@@ -423,7 +423,7 @@
         else if (r[0] === 'l') { put(lettering(r[1], 'serif', size, INK), W / 2, y + dy, a); y += lh; }
         else if (r[0] === 'i') { put(lettering(r[1], 'italic', size, INK), W / 2, y + dy, a); y += lh * 1.6; }
         else if (r[0] === 'sig') { written(lettering('Chandan Arora', 'script', Math.round(W * .118), '#152550'), W / 2, y, a, 1); y += lh * 1.75; }
-        else if (r[0] === 'f') plaque(W / 2, y + lh * .45, W * .47, a, 'Founder');
+        else if (r[0] === 'f') plaque(W / 2, y + lh * .45, W * .47, a, 'Founder'), put(lettering(SITE, 'sans', Math.round(W * .038), INK, W * .002), W / 2, y + lh * .45 + W * .118, a);
       });
       ctx.restore();
     }
@@ -608,7 +608,7 @@
       put(lettering('everybody', 'script', Math.round(u * .136), '#3a1444'), W / 2, y0 + u * .15, seg(p, 13.4, 13.7));
       put(lettering('The road ahead looks beautiful.', 'italic', Math.round(u * .062), '#3a1444'), W / 2, y0 + u * .3, b);
       put(lettering('Chandan Arora', 'script', Math.round(u * .1), '#3a1444'), W / 2, y0 + u * .43, c);
-      plaque(W / 2, y0 + u * .59, u * .5, c);
+      plaque(W / 2, y0 + u * .59, u * .5, c); put(lettering(SITE, 'sans', Math.round(u * .043), '#3a1444', u * .002), W / 2, y0 + u * .715, seg(p, 13.3, 13.7));
       ctx.restore();
     }
 
