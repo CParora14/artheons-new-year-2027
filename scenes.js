@@ -423,16 +423,17 @@
         else if (r[0] === 'l') { put(lettering(r[1], 'serif', size, INK), W / 2, y + dy, a); y += lh; }
         else if (r[0] === 'i') { put(lettering(r[1], 'italic', size, INK), W / 2, y + dy, a); y += lh * 1.6; }
         else if (r[0] === 'sig') { written(lettering('Chandan Arora', 'script', Math.round(W * .118), '#152550'), W / 2, y, a, 1); y += lh * 1.75; }
-        else if (r[0] === 'f') plaque(W / 2, y + lh * .45, W * .47, a, 'Founder'), put(lettering(SITE, 'sans', Math.round(W * .038), INK, W * .002), W / 2, y + lh * .45 + W * .118, a);
+        else if (r[0] === 'f') plaque(W / 2, y + lh * .45 + W * .026, W * .47, a);
       });
       ctx.restore();
     }
     function plaque(x, y, w, a, over) {
-      if (a <= .003) return; w = Math.round(w); var h = Math.round(w * .3);
+      if (a <= .003) return; w = Math.round(w); var h = Math.round(w * .41);
       var s = sprite('plaque' + w, w + 24, h + 24, function (g) {
-        g.shadowColor = 'rgba(20,16,50,.4)'; g.shadowBlur = 9 * D; g.shadowOffsetY = 3 * D; g.fillStyle = NAVY; rr(g, 12, 12, w, h, h * .24); g.fill(); g.shadowColor = 'transparent';
-        g.strokeStyle = '#d4af37'; g.lineWidth = 1.4; rr(g, 15.5, 15.5, w - 7, h - 7, h * .18); g.stroke();
-        var l = lockup(Math.round(w * .76)); g.drawImage(l.c, 12 + (w - l.w) / 2, 12 + (h - l.h) / 2, l.w, l.h);
+        g.shadowColor = 'rgba(20,16,50,.4)'; g.shadowBlur = 9 * D; g.shadowOffsetY = 3 * D; g.fillStyle = NAVY; rr(g, 12, 12, w, h, w * .072); g.fill(); g.shadowColor = 'transparent';
+        g.strokeStyle = '#d4af37'; g.lineWidth = 1.4; rr(g, 15.5, 15.5, w - 7, h - 7, w * .054); g.stroke();
+        var l = lockup(Math.round(w * .76)); g.drawImage(l.c, 12 + (w - l.w) / 2, 12 + w * .15 - l.h / 2, l.w, l.h);
+        var u = lettering(SITE, 'sans', Math.max(9, Math.round(w * .078)), '#f6dc93', w * .004); g.drawImage(u.c, 12 + (w - u.w) / 2, 12 + w * .315 - u.h / 2, u.w, u.h);
       });
       put(s, x, y, a);
     }
@@ -608,7 +609,7 @@
       put(lettering('everybody', 'script', Math.round(u * .136), '#3a1444'), W / 2, y0 + u * .15, seg(p, 13.4, 13.7));
       put(lettering('The road ahead looks beautiful.', 'italic', Math.round(u * .062), '#3a1444'), W / 2, y0 + u * .3, b);
       put(lettering('Chandan Arora', 'script', Math.round(u * .1), '#3a1444'), W / 2, y0 + u * .43, c);
-      plaque(W / 2, y0 + u * .59, u * .5, c); put(lettering(SITE, 'sans', Math.round(u * .043), '#3a1444', u * .002), W / 2, y0 + u * .715, seg(p, 13.3, 13.7));
+      plaque(W / 2, y0 + u * .618, u * .5, c);
       ctx.restore();
     }
 
