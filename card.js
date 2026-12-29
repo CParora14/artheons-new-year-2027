@@ -189,14 +189,14 @@
     var i = Math.round(p - S.cards[0] - .2) + (dx < 0 ? 1 : -1); if (i >= 0 && i < 4) window.scrollTo({ top: (S.cards[0] + .2 + i) * unit, behavior: calm ? 'auto' : 'smooth' });
   }, { passive: true });
 
-  var wish = 'Happy New Year 2027! A little card for you. Tap to light the rocket.' + (PUBLIC_URL ? ' ' + PUBLIC_URL : ''), picture = null;
+  var wish = 'Happy New Year 2027! A little card for you. Tap to light the rocket.' + (PUBLIC_URL ? ' ' + PUBLIC_URL : ''), logoPicture = null;
   $('share').href = 'https://wa.me/?text=' + encodeURIComponent(wish);
   /* on a phone the logo picture itself goes along, with the wish and the link as its caption */
   if (navigator.canShare && window.File && window.fetch && window.matchMedia && matchMedia('(pointer: coarse)').matches) {
-    fetch('preview.jpg').then(function (r) { return r.ok ? r.blob() : null; }).then(function (b) { if (b) { var f = new File([b], 'artheons-new-year-2027.jpg', { type: 'image/jpeg' }); if (navigator.canShare({ files: [f] })) picture = f; } }).catch(function () {});
+    fetch('preview.jpg').then(function (r) { return r.ok ? r.blob() : null; }).then(function (b) { if (b) { var f = new File([b], 'artheons-new-year-2027.jpg', { type: 'image/jpeg' }); if (navigator.canShare({ files: [f] })) logoPicture = f; } }).catch(function () {});
     $('share').addEventListener('click', function (e) {
-      if (!picture) return; e.preventDefault(); var go = this.href;
-      navigator.share({ files: [picture], text: wish }).catch(function (err) { if (!err || err.name !== 'AbortError') location.href = go; });
+      if (!logoPicture) return; e.preventDefault(); var go = this.href;
+      navigator.share({ files: [logoPicture], text: wish }).catch(function (err) { if (!err || err.name !== 'AbortError') location.href = go; });
     });
   }
   if (window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches) WORDS = 'Scroll down';
