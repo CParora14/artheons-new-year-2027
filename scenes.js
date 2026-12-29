@@ -58,6 +58,7 @@
       FW = fullW; H = fullH; SH = safeH || fullH; D = dpr || D;
       W = Math.min(fullW, Math.round(fullH * .64)); X0 = Math.round((fullW - W) / 2); cache = {};
     }
+    function safe(v) { SH = v; } /* how much of the height is really in view; nothing already painted is thrown away */
     function rgba(rgb, a) { return 'rgba(' + rgb + ',' + Math.max(0, Math.min(1, a)).toFixed(3) + ')'; }
 
     /* ---------- small painted helpers, made once and reused ---------- */
@@ -267,7 +268,7 @@
         ctx.drawImage(s.c, x, yy, hw, hh); if (glowing > .02) { ctx.globalAlpha = glowing * .6; ctx.drawImage(im, x, yy, hw, hh); ctx.globalAlpha = 1; }
       }
       side(l, I.left, -1); side(r, I.right, 1);
-      var w = wall(); ctx.drawImage(w.c, 0, y, w.w, w.h);
+      var w = wall(); ctx.drawImage(w.c, 0, y, w.w, w.h); if (y + w.h < H) for (var e = y + w.h * .55; e < H; e += w.h * .44) ctx.drawImage(w.c, 0, w.c.height * .55, w.c.width, w.c.height * .45, 0, e, w.w, w.h * .45);
       if (go <= 0) drawRocket(o, t, cam); else { var k0 = SH * .27 / 1010 * z; ctx.drawImage(I.pot, W / 2 - 121 * k0, y + W * .055 - I.pot.height * k0, I.pot.width * k0, I.pot.height * k0); }
     }
     function garland(n, len, lamp) { /* one string of marigolds, painted once */
@@ -640,7 +641,7 @@
       if (p < .5 && o > 4) { if (shots.length < 5) shots.push({ x: x, y: y + H - camera(p, o), t: t, h: Math.floor(Math.random() * 5) }); return 'firework'; }
       return null;
     }
-    return { resize: resize, draw: draw, tap: tap, stage: function () { return { x: X0, w: W }; } };
+    return { resize: resize, safe: safe, draw: draw, tap: tap, stage: function () { return { x: X0, w: W }; } };
   }
   var api = { create: create, S: S, STOPS: STOPS, WISHES: WISHES, LETTER: LETTER, pace: pace, CLIP: CLIP, OPENED: OPENED };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.NewYearScenes = api;

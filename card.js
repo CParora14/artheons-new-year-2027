@@ -12,6 +12,8 @@
   var START = 8, REST = 2600; /* seconds before the card moves on by itself; milliseconds of quiet after a touch before it goes on */
   var images = {}, scene = null, p = 0, unit = 700, openedAt = null, last = 0, still = 0, lastTarget = 0, vw = 0, vh = 0;
 
+  /* on a phone that allows it, the first tap also hides the address bar */
+  var phone = window.matchMedia && matchMedia('(pointer: coarse)').matches, canFill = !!(phone && document.fullscreenEnabled && root.requestFullscreen), view = 0, viewTo = 0;
   var video = $('film'), filmReady = false, wantTime = 0, moving = false, still1 = null;
 
   history.scrollRestoration = 'manual'; root.classList.add('closed');
@@ -40,10 +42,10 @@
   Promise.all(jobs).then(function (r) {
     if (r.some(function (x) { return typeof x === 'string'; })) { $('wait').querySelector('p').textContent = 'The pictures did not load. Please open the card again.'; return; }
     scene = N.create({ clip: filmAt, images: images, name: name, calm: calm, makeCanvas: function (w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h; return c; } });
-    size(true); window.scrollTo(0, 0);
+    size(true); window.scrollTo(0, 0); if (canFill) scene.safe(vh);
     /* paint each scene once behind the loading screen, so nothing stutters later */
     var warm = [[0, 6.3], [0, 4.4], [0, 3.4], [1.2, 9], [3.6, 12], [5, 20], [7.9, 20], [9.1, 20], [10.1, 20], [11.1, 20], [12.1, 20], [14.1, 20], [0, -1]], n = 0;
-    (function next() { if (n < warm.length) { scene.draw(ctx, warm[n][0], warm[n][1], 5); n++; setTimeout(next, 0); } else { requestAnimationFrame(frame); setTimeout(function () { $('wait').classList.add('gone'); }, 150); } })();
+    (function next() { if (n < warm.length) { if (n === warm.length - 1) scene.safe(view); scene.draw(ctx, warm[n][0], warm[n][1], 5); n++; setTimeout(next, 0); } else { requestAnimationFrame(frame); setTimeout(function () { $('wait').classList.add('gone'); }, 150); } })();
   });
 
   /* ---------- the opening film: it plays while the card moves by itself, and follows the finger otherwise ---------- */
@@ -69,18 +71,31 @@
 
   /* ---------- size ---------- */
   function size(force) {
-    var w = root.clientWidth || innerWidth, h = Math.max(canvas.clientHeight || 0, innerHeight);
+    var w = root.clientWidth || innerWidth, h; canvas.style.height = '';
+    h = Math.max(canvas.clientHeight || 0, innerHeight);
+    if (canFill && w < h && Math.abs(screen.width - w) < 4 && screen.height > h) { h = screen.height; canvas.style.height = h + 'px'; } /* painted for the whole screen from the start, so filling it later costs nothing */
     /* phone address bars come and go: only a real change repaints everything */
     if (!force && w === vw && Math.abs(h - vh) < 130) return;
     var keep = unit ? scrollY / unit : 0; vw = w; vh = h;
     var d = Math.min(window.devicePixelRatio || 1, 2); d = Math.min(d, Math.sqrt(3600000 / (w * h)));
     canvas.width = Math.round(w * d); canvas.height = Math.round(h * d);
-    scene.resize(w, h, Math.min(h, innerHeight), d);
-    unit = innerHeight * SCREEN; $('track').style.height = Math.round(S.end * unit + innerHeight + (h - innerHeight)) + 'px';
+    view = viewTo = Math.min(h, innerHeight); scene.resize(w, h, view, d); pace1();
     root.style.setProperty('--sx', scene.stage().x + 'px');
     if (openedAt !== null) window.scrollTo(0, keep * unit);
   }
-  addEventListener('resize', function () { if (scene) size(false); });
+  function pace1() { unit = innerHeight * SCREEN; $('track').style.height = Math.round(S.end * unit + vh) + 'px'; }
+  addEventListener('resize', function () { if (scene) { size(false); if (document.fullscreenElement) fit(); } });
+
+  /* ---------- the whole screen: asked for by the first tap; where a phone says no, the card simply goes on as it is ---------- */
+  function fill() {
+    if (!canFill || document.fullscreenElement) return;
+    try { var q = root.requestFullscreen({ navigationUI: 'hide' }); if (q && q.catch) q.catch(function () {}); } catch (e) { /* not allowed here */ }
+  }
+  function fit() { viewTo = Math.min(vh, innerHeight); if (openedAt !== null && !root.classList.contains('closed')) { view = viewTo; scene.safe(view); } else pace1(); }
+  document.addEventListener('fullscreenchange', function () { if (scene) fit(); });
+  function ease(o, dt) { /* the cover slides down to its new place while the count runs */
+    if (view === viewTo) return; view += (viewTo - view) * (1 - Math.exp(-dt * 10)); if (Math.abs(viewTo - view) < .5 || o > 1.1) view = viewTo; scene.safe(view);
+  }
 
   /* ---------- moving by itself: on until someone touches, and on again a moment after they stop ---------- */
   var auto = true, held = false, touched = -1e9, place = 0, lastY = 0;
@@ -101,7 +116,7 @@
   function frame() {
     requestAnimationFrame(frame); if (document.hidden) { last = clockNow(); return; }
     var now = clockNow(), dt = Math.min(.05, now - last); last = now;
-    var o = openedAt === null ? -1 : now - openedAt; advance(o, dt);
+    var o = openedAt === null ? -1 : now - openedAt; advance(o, dt); ease(o, dt);
     var target = moving ? place : Math.min(S.end, Math.max(0, scrollY / unit)); if (o < N.OPENED && !calm) target = 0;
     p += (target - p) * (calm ? 1 : 1 - Math.exp(-dt * (moving ? 14 : 9))); if (Math.abs(target - p) < .0005) p = target;
     if (Math.abs(target - lastTarget) > .002) { still = now; lastTarget = target; }
@@ -122,7 +137,7 @@
   /* ---------- opening ---------- */
   $('open').onclick = function () {
     if (!scene || openedAt !== null) return;
-    openedAt = clockNow(); p = 0; place = 0; moving = false; held = false; touched = -1e9; atRest = 0; window.scrollTo(0, 0); lastY = 0; if (filmReady) { var q = video.play(); if (q && q.then) q.then(function () { if (p < S.clip[0]) video.pause(); }, function () {}); } $('open').hidden = true; play(true);
+    openedAt = clockNow(); p = 0; place = 0; moving = false; held = false; touched = -1e9; atRest = 0; window.scrollTo(0, 0); lastY = 0; if (filmReady) { var q = video.play(); if (q && q.then) q.then(function () { if (p < S.clip[0]) video.pause(); }, function () {}); } $('open').hidden = true; play(true); fill();
   };
   $('again').onclick = function () {
     window.scrollTo(0, 0); p = 0; place = 0; moving = false; setAuto(true); openedAt = null; root.classList.add('closed'); $('open').hidden = false; $('open').focus({ preventScroll: true });
@@ -192,7 +207,7 @@
   var wish = 'Happy New Year 2027! A little card for you. Tap to light the rocket.' + (PUBLIC_URL ? ' ' + PUBLIC_URL : ''), logoPicture = null;
   $('share').href = 'https://wa.me/?text=' + encodeURIComponent(wish);
   /* on a phone the logo picture itself goes along, with the wish and the link as its caption */
-  if (navigator.canShare && window.File && window.fetch && window.matchMedia && matchMedia('(pointer: coarse)').matches) {
+  if (phone && navigator.canShare && window.File && window.fetch) {
     fetch('preview.jpg').then(function (r) { return r.ok ? r.blob() : null; }).then(function (b) { if (b) { var f = new File([b], 'artheons-new-year-2027.jpg', { type: 'image/jpeg' }); if (navigator.canShare({ files: [f] })) logoPicture = f; } }).catch(function () {});
     $('share').addEventListener('click', function (e) {
       if (!logoPicture) return; e.preventDefault(); var go = this.href;
