@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   /* Set this to the public address once the card has one, so the WhatsApp message carries the link. */
-  var PUBLIC_URL = 'https://artheons-new-year-2027.vercel.app/';
+  var PUBLIC_URL = 'https://artheons-new-year-2027.vercel.app/card';
   var SCREEN = .8; /* how much of a screen height one step of the story takes to scroll */
 
   var N = window.NewYearScenes, S = N.S, $ = function (id) { return document.getElementById(id); };
@@ -208,7 +208,7 @@
   $('share').href = 'https://wa.me/?text=' + encodeURIComponent(wish);
   /* on a phone the logo picture itself goes along, with the wish and the link as its caption */
   if (phone && navigator.canShare && window.File && window.fetch) {
-    fetch('preview.jpg').then(function (r) { return r.ok ? r.blob() : null; }).then(function (b) { if (b) { var f = new File([b], 'artheons-new-year-2027.jpg', { type: 'image/jpeg' }); if (navigator.canShare({ files: [f] })) logoPicture = f; } }).catch(function () {});
+    fetch('preview-taxi.jpg').then(function (r) { return r.ok ? r.blob() : null; }).then(function (b) { if (b) { var f = new File([b], 'artheons-new-year-2027.jpg', { type: 'image/jpeg' }); if (navigator.canShare({ files: [f] })) logoPicture = f; } }).catch(function () {});
     $('share').addEventListener('click', function (e) {
       if (!logoPicture) return; e.preventDefault(); var go = this.href;
       navigator.share({ files: [logoPicture], text: wish }).catch(function (err) { if (!err || err.name !== 'AbortError') location.href = go; });
